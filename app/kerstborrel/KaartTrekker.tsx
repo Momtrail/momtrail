@@ -1,6 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+
+interface Vlok {
+  id: number;
+  left: number;
+  size: number;
+  duur: number;
+  vertraging: number;
+}
 
 const kaarten = [
   'In 2027 kies ik voluit voor wat mij écht energie geeft, zonder schuldgevoel.',
@@ -40,6 +48,19 @@ function getRandomIndex(huidig: number) {
 export default function KaartTrekker() {
   const [fase, setFase] = useState<'start' | 'flipt' | 'open' | 'terugflipt'>('start');
   const [index, setIndex] = useState(-1);
+  const [vlokken, setVlokken] = useState<Vlok[]>([]);
+
+  useEffect(() => {
+    setVlokken(
+      Array.from({ length: 55 }, (_, i) => ({
+        id: i,
+        left: Math.random() * 100,
+        size: Math.random() * 10 + 6,
+        duur: Math.random() * 8 + 7,
+        vertraging: Math.random() * 14,
+      }))
+    );
+  }, []);
 
   function treKaart() {
     if (fase === 'start') {
@@ -62,6 +83,37 @@ export default function KaartTrekker() {
   const isAnimating = fase === 'flipt' || fase === 'terugflipt';
 
   return (
+    <>
+    <style>{`
+      @keyframes valtSneeuw {
+        0%   { transform: translateY(-30px) translateX(0px);   opacity: 0; }
+        5%   { opacity: 0.9; }
+        25%  { transform: translateY(25vh)  translateX(22px);  }
+        50%  { transform: translateY(50vh)  translateX(-18px); }
+        75%  { transform: translateY(75vh)  translateX(16px);  }
+        95%  { opacity: 0.75; }
+        100% { transform: translateY(108vh) translateX(0px);   opacity: 0; }
+      }
+    `}</style>
+    <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 9999, overflow: 'hidden' }}>
+      {vlokken.map(v => (
+        <span
+          key={v.id}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: `${v.left}%`,
+            fontSize: v.size,
+            color: 'rgba(255,255,255,0.82)',
+            animation: `valtSneeuw ${v.duur}s ${v.vertraging}s linear infinite`,
+            userSelect: 'none',
+            lineHeight: 1,
+          }}
+        >
+          ❄
+        </span>
+      ))}
+    </div>
     <div
       style={{
         minHeight: '100vh',
@@ -441,5 +493,6 @@ export default function KaartTrekker() {
         Met liefde gemaakt door Marleen · Momtrail
       </p>
     </div>
+    </>
   );
 }
